@@ -82,6 +82,7 @@ pub fn tag_counts(db: &Path) -> Result<Vec<(String, usize)>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
     fn setup(tag: &str) -> PathBuf {
         let db = std::env::temp_dir().join(format!("bm_{}_{}", std::process::id(), tag));
