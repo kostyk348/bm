@@ -6,7 +6,10 @@
 
 ### Поиск закладок по X-Query, fzf-выбор, открытие через xdg-open. Запись — атомарный `.eml` (eml-tag), поиск — header-only scan, без индекса и демонов.
 
+[![CI](https://github.com/kostyk348/bm/actions/workflows/ci.yml/badge.svg)](https://github.com/kostyk348/bm/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/kostyk348/bm?sort=semver&color=blue)](https://github.com/kostyk348/bm/releases)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Rust](https://img.shields.io/badge/rust-2021%20edition-orange)](Cargo.toml)
 [![Last commit](https://img.shields.io/github/last-commit/kostyk348/bm?branch=master)](https://github.com/kostyk348/bm/commits/master)
 
 </div>
