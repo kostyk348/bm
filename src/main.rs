@@ -101,7 +101,7 @@ fn cmd_ls(a: &[String]) -> i32 {
         Some(p) => p,
         None => return err("ls: need db"),
     };
-    match bm::find(&db, "X-Record-ID != \"\"") {
+    match bm::list(&db) {
         Ok(res) => {
             for (url, title, tags) in &res {
                 let t = if title.is_empty() { String::new() } else { format!("  ({title})") };
@@ -167,8 +167,11 @@ fn cmd_pick(a: &[String]) -> i32 {
         Some(p) => p,
         None => return err("pick: need db"),
     };
-    let q = a.get(1).cloned().unwrap_or_else(|| "X-Record-ID != \"\"".to_string());
-    match bm::find(&db, &q) {
+    let found = match a.get(1) {
+        Some(q) => bm::find(&db, q),
+        None => bm::list(&db),
+    };
+    match found {
         Ok(res) => {
             let urls: Vec<String> = res.into_iter().map(|(u, t, _)| {
                 if t.is_empty() { u } else { format!("{u}  ({t})") }

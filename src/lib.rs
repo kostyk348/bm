@@ -49,19 +49,27 @@ pub fn add(
 /// (url, title, tags) per match.
 pub fn find(db: &Path, q: &str) -> Result<Vec<(String, String, Vec<String>)>, String> {
     let (records, _) = tagdb::query(db, q)?;
-    let mut out = Vec::new();
-    for (p, headers) in records {
-        let tags: Vec<String> = headers
-            .iter()
-            .filter(|(k, _)| k.eq_ignore_ascii_case("X-Tag"))
-            .map(|(_, v)| v.clone())
-            .collect();
-        let b = body_of(&p).unwrap_or_else(|_| serde_json::json!({}));
-        let url = b.get("url").and_then(|v| v.as_str()).unwrap_or("?").to_string();
-        let title = b.get("title").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        out.push((url, title, tags));
-    }
-    Ok(out)
+    Ok(records.iter().map(|(p, h)| record(p, h)).collect())
+}
+
+/// Every record in the db, no query. `bm ls` uses this instead of a query
+/// clause: the query language rejects empty values, so `X-Record-ID != ""`
+/// (the old "match all" trick) fails with `bad clause (empty value)`.
+pub fn list(db: &Path) -> Result<Vec<(String, String, Vec<String>)>, String> {
+    let (records, _) = tagdb::scan(db)?;
+    Ok(records.iter().map(|(p, h)| record(p, h)).collect())
+}
+
+fn record(p: &Path, headers: &[(String, String)]) -> (String, String, Vec<String>) {
+    let tags: Vec<String> = headers
+        .iter()
+        .filter(|(k, _)| k.eq_ignore_ascii_case("X-Tag"))
+        .map(|(_, v)| v.clone())
+        .collect();
+    let b = body_of(p).unwrap_or_else(|_| serde_json::json!({}));
+    let url = b.get("url").and_then(|v| v.as_str()).unwrap_or("?").to_string();
+    let title = b.get("title").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    (url, title, tags)
 }
 
 pub fn tag_counts(db: &Path) -> Result<Vec<(String, usize)>, String> {
@@ -112,5 +120,17 @@ mod tests {
         add(&db, "https://x.dev/a", "", "", &["b".into()], 2).unwrap();
         let r = find(&db, "X-Tag == \"a\" AND X-Tag == \"b\"").unwrap();
         assert_eq!(r.len(), 1, "same url -> same record, tags merged");
+    }
+
+    #[test]
+    fn list_returns_every_record() {
+        let db = setup("all");
+        add(&db, "https://x.dev/1", "one", "", &["a".into()], 1).unwrap();
+        add(&db, "https://x.dev/2", "two", "", &[], 2).unwrap();
+        let mut urls: Vec<String> = list(&db).unwrap().into_iter().map(|(u, _, _)| u).collect();
+        urls.sort();
+        assert_eq!(urls, vec!["https://x.dev/1", "https://x.dev/2"]);
+        // an empty tag list must not drop a record from `ls`
+        assert_eq!(list(&db).unwrap().len(), 2);
     }
 }
