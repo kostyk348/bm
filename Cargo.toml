@@ -3,7 +3,7 @@ name = "bm"
 version = "0.1.0"
 edition = "2021"
 description = "bm — закладки с тегами: X-Query поиск, fzf-выбор, xdg-open. eml-tag на emlbox (MIME-OS)."
-license = "MIT"
+license-file = "LICENSE"
 repository = "https://github.com/kostyk348/bm"
 
 [dependencies]
